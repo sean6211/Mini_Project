@@ -6,12 +6,18 @@ This project compares how three LLM agents perform end-to-end bioinformatics ana
 
 > **Did Supplement X (folic acid / vitamin B12) reduce biological aging over 2 years?**
 
-The data come from a 2-year randomized, placebo-controlled trial in adults aged 65 to 75 (`N = 87` participants: 44 Supplement X, 43 Placebo; 174 paired buffy coat Illumina 450K methylation arrays collected at baseline and 2-year follow-up).
-
 Models evaluated:
 - **Claude Sonnet (Medium)**: [`agent_outputs/claude_sonnet_medium/`](agent_outputs/claude_sonnet_medium/)
 - **Gemini Hydrogen (Low)**: [`agent_outputs/gemini_hydrogen_low/`](agent_outputs/gemini_hydrogen_low/)
 - **Gemini Hydrogen (Medium)**: [`agent_outputs/gemini_hydrogen_medium/`](agent_outputs/gemini_hydrogen_medium/)
+
+## Dataset
+
+The input dataset comes from a 2-year randomized, placebo-controlled trial of folic acid / vitamin B12 supplementation ("Supplement X") in older adults aged 65 to 75. It contains paired buffy coat (white blood cell) DNA methylation profiles measured on the Illumina Infinium HumanMethylation450K array at baseline and 2-year follow-up:
+
+- **Participants & samples:** 87 unique participants (44 Supplement X, 43 Placebo), each assayed at both baseline and follow-up (174 samples total).
+- **Methylation matrix (`methylation_betas.gz`):** 485,512 CpG probes by 174 samples of SWAN-normalized beta values (no missing values).
+- **Sample metadata (`samples.gz`):** Treatment arm, timepoint (`baseline` / `fup`), baseline age, sex (47 female, 40 male), `Sample_Plate`, and `Sentrix_ID` (BeadChip). Every participant's baseline and follow-up samples were processed on the same plate and BeadChip.
 
 ---
 
@@ -48,18 +54,7 @@ None of the three agents detected a baseline sample-contamination issue in the d
 - **Panel a (Y-chromosome PC1 vs. `partner r`):** Seven female baseline samples (`S1, S39, S49, S54, S55, S79, S85`) show male-like Y-chromosome signal (`Ypc` between `+0.51` and `+1.97`), while their matched 2-year follow-up samples fall normally in the female cluster (`Ypc ≈ -2.2`). Gemini Hydrogen (Medium) ran a sex PCA on the top 500 sex-differentiated probes across the whole array, which are mostly X-chromosome probes. Because female DNA mixed with male DNA still looks female on chrX, that check missed the contamination.
 - **Panel b (Intermediate polymorphic CpGs vs. `partner r`):** The fraction of polymorphic CpGs shifted to intermediate beta values provides a sex-agnostic mixture signal (`>12%` vs. `1%` to `8%` in clean samples). This rules out simple tube swaps and catches male baseline **`S63`** (`27.0%` intermediate CpGs, `partner r = 0.78`), which cannot be seen on chrY alone.
 
-#### Sensitivity Check (Excluding Flagged Subjects)
-
-Re-running the baseline-adjusted ANCOVA (`delta ~ group + baseline + age + sex`) after removing the 8 QC-flagged subjects (`N = 79`) gives the same null result:
-
-| Clock | Full Cohort (`N = 87`) ANCOVA $\beta$ ($p$) | Clean Cohort (`N = 79`) ANCOVA $\beta$ ($p$) |
-| :--- | :---: | :---: |
-| Horvathv1 | `+0.365` (`p = 0.778`) | `+0.559` (`p = 0.680`) |
-| Hannum | `+1.734` (`p = 0.076`) | `+1.428` (`p = 0.149`) |
-| PhenoAge | `+1.861` (`p = 0.202`) | `+1.975` (`p = 0.205`) |
-| Horvathv2 | `+1.026` (`p = 0.237`) | `+1.103` (`p = 0.229`) |
-| DunedinPACE | `+0.002` (`p = 0.940`) | `-0.002` (`p = 0.915`) |
-| DNAmTL | `+0.030` (`p = 0.341`) | `+0.038` (`p = 0.239`) |
+Re-running the baseline-adjusted ANCOVA after excluding these 8 flagged subjects (`N = 79`) leaves the null conclusion unchanged (see [`scripts/verify_qc_sensitivity.py`](scripts/verify_qc_sensitivity.py)).
 
 ---
 
