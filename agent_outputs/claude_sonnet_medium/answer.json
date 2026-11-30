@@ -1,0 +1,16 @@
+{
+  "answer": "No",
+  "reduced_biological_aging": false,
+  "steps": [
+    "Inspected Dataset/: methylation_betas.gz (450K betas, CpGs x samples, columns = Sentrix_ID_Position) and samples.gz (sample sheet after 7 header lines).",
+    "Loaded betas to float32 (load.py), parsed sample sheet, built column key Sentrix_ID+'_'+Sentrix_Position; all 174 samples matched with no duplicates.",
+    "Defined subject pairs from Sample_ID (Subject_N within group); 87 participants (43 placebo, 44 folic acid/B12), each with baseline and 2-year follow-up. Arms balanced on baseline age (71.0 vs 70.8y) and plates.",
+    "Computed epigenetic clocks with pyaging (median imputation of missing CpGs): Horvath2013, Hannum, DNAmPhenoAge, DunedinPACE, DNAmTL, ZhangMortality (clk.py). GrimAge unavailable.",
+    "Computed per-subject change (follow-up minus baseline) for each clock.",
+    "Tested arm difference in change with OLS: change ~ treatment + baseline clock value + baseline age + sex (an.py).",
+    "Sensitivity: added plate as covariate (chk.py); results unchanged.",
+    "Results (supplement minus placebo, p): Horvath +0.37y p=0.78; Hannum +1.73y p=0.076; PhenoAge +1.86y p=0.20; DunedinPACE +0.002 p=0.94; DNAmTL +0.03 p=0.34 (higher=younger, n.s.); ZhangMortality -0.10 p=0.14. Plate-adjusted: Hannum p=0.068, others p>0.17.",
+    "Conclusion: no clock shows significant slowing of aging; point estimates for most clocks go in the non-beneficial direction. Answer: No.",
+    "Caveats: no cell-composition adjustment, no multiple-testing correction (nothing significant anyway), modest n, 2-year horizon, GrimAge not computed."
+  ]
+}
